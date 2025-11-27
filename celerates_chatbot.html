@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celerates AI Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .user .message-bubble {
+            background: #3498db;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot .message-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e1e5e9;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .chat-input-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            border-color: #3498db;
+        }
+
+        .send-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .send-button:hover {
+            background: #2980b9;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 18px;
+            border: 1px solid #e1e5e9;
+            max-width: 70%;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #bdc3c7;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .quick-replies {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .quick-reply {
+            margin: 5px;
+            padding: 8px 12px;
+            border: 1px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .quick-reply:hover {
+            background: #3498db;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🤖 Celerates AI Assistant</h1>
+            <p>Chatbot Cerdas untuk Informasi Celerates Indonesia</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                Selamat datang! Tanyakan tentang layanan, portfolio, atau informasi Celerates Indonesia
+            </div>
+            <div class="message bot">
+                <div class="message-bubble">
+                    Halo! Saya AI Assistant Celerates Indonesia. Saya siap membantu menjawab pertanyaan tentang perusahaan, layanan, portfolio, dan informasi lainnya. Ada yang bisa saya bantu?
+                </div>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <form class="chat-input-form" id="chatForm">
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    id="messageInput" 
+                    placeholder="Ketik pertanyaan Anda tentang Celerates..."
+                    autocomplete="off"
+                >
+                <button type="submit" class="send-button" id="sendButton">
+                    Kirim
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        class CeleratesChatbot {
+            constructor() {
+                this.messages = [];
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.addSampleQuestions();
+            }
+
+            setupEventListeners() {
+                const form = document.getElementById('chatForm');
+                const input = document.getElementById('messageInput');
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleUserMessage();
+                });
+
+                // Enter key to send
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.handleUserMessage();
+                    }
+                });
+
+                // Quick reply buttons
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('quick-reply')) {
+                        const question = e.target.textContent;
+                        input.value = question;
+                        this.handleUserMessage();
+                    }
+                });
+            }
+
+            addSampleQuestions() {
+                const sampleQuestions = [
+                    "Apa layanan Celerates?",
+                    "Ceritakan portfolio project",
+                    "Bagaimana cara menghubungi?",
+                    "Apa visi misi perusahaan?"
+                ];
+
+                const messagesContainer = document.getElementById('chatMessages');
+                const quickReplies = document.createElement('div');
+                quickReplies.className = 'quick-replies';
+                quickReplies.innerHTML = `
+                    <small style="color: #7f8c8d;">Pertanyaan cepat:</small><br>
+                    ${sampleQuestions.map(q => 
+                        `<button class="quick-reply">${q}</button>`
+                    ).join('')}
+                `;
+                messagesContainer.appendChild(quickReplies);
+            }
+
+            async handleUserMessage() {
+                const input = document.getElementById('messageInput');
+                const message = input.value.trim();
+
+                if (!message) return;
+
+                // Add user message to chat
+                this.addMessage('user', message);
+                input.value = '';
+
+                // Show typing indicator
+                this.showTypingIndicator();
+
+                try {
+                    // Get AI response
+                    const response = await this.getAIResponse(message);
+                    this.addMessage('bot', response);
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.addMessage('bot', 'Maaf, terjadi kesalahan. Silakan coba lagi.');
+                } finally {
+                    this.hideTypingIndicator();
+                }
+            }
+
+            async getAIResponse(message) {
+                // Simulate AI processing delay
+                await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000));
+
+                const lowerMessage = message.toLowerCase();
+
+                if (lowerMessage.includes('layanan') || lowerMessage.includes('service') || lowerMessage.includes('jasa')) {
+                    return `Celerates Indonesia menawarkan berbagai layanan:\n\n• Konsultasi Transformasi Digital\n• Pengembangan Software Custom\n• Solusi Artificial Intelligence\n• Cloud Computing Services\n• Data Analytics & BI\n• Digital Marketing Strategy\n\nLayanan kami dirancang untuk membantu bisnis tumbuh di era digital. Ada yang spesifik ingin Anda ketahui?`;
+                }
+                else if (lowerMessage.includes('portfolio') || lowerMessage.includes('proyek') || lowerMessage.includes('klien')) {
+                    return `Beberapa portfolio terbaru Celerates:\n\n📊 Sistem Inventory AI - Retail Chain\n• Hasil: 30% pengurangan stockout\n\n🏦 Mobile Banking App - Fintech\n• Hasil: 50K+ users dalam 3 bulan\n\n🏭 Predictive Maintenance - Manufaktur\n• Hasil: 40% pengurangan downtime\n\n🛒 Customer Service Chatbot - E-commerce\n• Hasil: 60% pengurangan support ticket\n\nIngin tahu detail project tertentu?`;
+                }
+                else if (lowerMessage.includes('kontak') || lowerMessage.includes('hubungi') || lowerMessage.includes('alamat')) {
+                    return `📞 Kontak Celerates Indonesia:\n\n📧 Email: info@celerates.id\n📞 Telepon: +62-21-1234-5678\n🌐 Website: www.celerates.id\n📍 Alamat: SCBD, Jakarta Selatan\n\nUntuk konsultasi gratis, hubungi kami! Tim expert siap membantu.`;
+                }
+                else if (lowerMessage.includes('tentang') || lowerMessage.includes('perusahaan') || lowerMessage.includes('visi')) {
+                    return `🏢 Tentang Celerates Indonesia:\n\nCelerates adalah perusahaan konsultan teknologi dan transformasi digital yang berfokus pada pengembangan solusi inovatif.\n\nVisi: Menjadi partner terdepan transformasi digital di Indonesia.\nMisi: Memberikan solusi teknologi yang scalable dan berdampak bisnis.\n\nDidirikan 2020, telah bekerja dengan 50+ client.`;
+                }
+                else if (lowerMessage.includes('teknologi') || lowerMessage.includes('tech') || lowerMessage.includes('tools')) {
+                    return `🛠️ Teknologi yang kami gunakan:\n\nFrontend: React, Vue, Angular, React Native\nBackend: Node.js, Python, Java, PHP\nDatabase: PostgreSQL, MySQL, MongoDB\nCloud: AWS, Google Cloud, Azure\nAI: TensorFlow, PyTorch, OpenAI\n\nMenggunakan methodology Agile & DevOps.`;
+                }
+                else if (lowerMessage.includes('harga') || lowerMessage.includes('biaya') || lowerMessage.includes('tarif')) {
+                    return `💰 Informasi Harga:\n\nHarga layanan kami bervariasi tergantung:\n• Kompleksitas proyek\n• Scope pekerjaan\n• Timeline\n• Teknologi yang digunakan\n\nKami menawarkan konsultasi gratis terlebih dahulu untuk memahami kebutuhan dan memberikan penawaran yang tepat.`;
+                }
+                else {
+                    return `Terima kasih atas pertanyaannya! Untuk informasi spesifik tentang "${message}", saya sarankan:\n\n1. Tanyakan tentang "layanan Celerates"\n2. Lihat "portfolio project" kami\n3. Hubungi "kontak resmi" untuk konsultasi\n4. Pelajari "teknologi" yang kami gunakan\n\nAda hal lain yang bisa saya bantu?`;
+                }
+            }
+
+            addMessage(sender, text) {
+                const messagesContainer = document.getElementById('chatMessages');
+                const messageElement = document.createElement('div');
+                messageElement.className = `message ${sender}`;
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble';
+                
+                // Convert line breaks to HTML
+                const formattedText = text.replace(/\n/g, '<br>');
+                bubble.innerHTML = formattedText;
+                
+                messageElement.appendChild(bubble);
+                messagesContainer.appendChild(messageElement);
+                
+                // Scroll to bottom
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            showTypingIndicator() {
+                const indicator = document.getElementById('typingIndicator');
+                indicator.style.display = 'block';
+                
+                const messagesContainer = document.getElementById('chatMessages');
+                messagesContainer.appendChild(indicator);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            hideTypingIndicator() {
+                const indicator = document.getElementById('typingIndicator');
+                indicator.style.display = 'none';
+            }
+        }
+
+        // Initialize chatbot when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new CeleratesChatbot();
+        });
+    </script>
+</body>
+</html>
